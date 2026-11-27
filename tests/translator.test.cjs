@@ -130,3 +130,44 @@ test('questions are not asserted as confirmed schedules', () => {
 test('complex sample keeps regular schedule, two arriving buses, and separate departure', () => {
   assert.equal(en(SAMPLE_MESSAGES[6].text), 'Tomorrow, the bus will arrive at the regular scheduled time. Tomorrow, buses 0001 and 7460 will arrive from Tavra. Tomorrow, bus 0444 will depart from By-pass at the regular scheduled time.');
 });
+test('imran double-space periods, slash punctuation, and glued bus-time pairs translate accurately', () => {
+  assert.equal(en('BUS BYPASS THI OPAADSE. TIMING. 6/35/.'), 'The bus will depart from By-pass at 6:35.');
+  assert.equal(en('KALE BY-PASS THI. 6786/BUS. OPADSE\nTIME. 6/35/'), 'Tomorrow, bus 6786 will depart from By-pass at 6:35.');
+  assert.deepEqual(extractBusNumbers('Bus no.0444'), ['0444']);
+  assert.equal(en('Kale by-pass thi 0444/6/40/opadse ANd. TAVRA thi. Bus no 0088/6/55/opadse'), 'Tomorrow, bus 0444 will depart from By-pass at 6:40. Tomorrow, bus 0088 will depart from Tavra at 6:55.');
+  assert.equal(en('B. NO. 7460/NA. STUDENT NE. 0033/MA BESWANU REHSE'), 'Students assigned to bus 7460 must board bus 0033.');
+});
+test('return spelling variants, multi-target transfers, and vadaye/wala assignments work', () => {
+  assert.equal(en('RITERN MA. 3/30/BUS. JASE. BUS. NO. 0088/ MA BESWANO CHE'), 'During the return journey, the bus will depart at 3:30. Passengers must board bus 0088.');
+  assert.equal(en('0444 VADAYE aje bus no.6060 ma javanu che'), 'Today, students assigned to bus 0444 must board bus 6060.');
+  assert.deepEqual(parseBusMessage('Kale 7431/bus nahi aave aetle. 7431/na. Student. 0088/AND. 0444/ma bese').transfers, [
+    { from: '7431', to: '0088' },
+    { from: '7431', to: '0444' },
+  ]);
+  assert.equal(parseBusMessage('Ritan ma bus no.9884').busNumbers[0], '9884');
+});
+test('route 16/x batches, Bharuch stops, and sudhi-na stop ranges translate accurately', () => {
+  assert.equal(en('16/1/STUDENT 0444/MA BESWANO'), 'Route 16/1 students must board bus 0444.');
+  assert.equal(en('KALE KASAK NA. AND. MAKTAMPORNA STUDENT 7276/MA BESWANU'), 'Tomorrow, students from Kasak Circle and Maktampur must board bus 7276.');
+  assert.equal(
+    en('KAL THI. TAVRA. PARKING. THI. ZADHESWER CHOWKDI SODHINA STUDENT NE 7460/MA BESWANU AND. ZADHESWER GAM THI. SHITAL CIRCLE SODHI NA STUDENT NE BUS NO. 0088/MA BESWANU'),
+    'From tomorrow, students from Tavra Parking up to Zadeshwar Chowkdi must board bus 7460. From tomorrow, students from Zadeshwar Gam up to Shital Circle must board bus 0088.'
+  );
+  assert.equal(en('Madhora p plot na student ne 7460/ma BESWANU'), 'Students from Madhoram P. Plot must board bus 7460.');
+});
+test('operational notices (replacement, traffic, early, no-wait, live status, multi-bus timings) translate accurately', () => {
+  assert.equal(en('BUS. NO. 6060/NA. EXCHANG MA. 6786/BUS. AAVSE'), 'Bus 6786 will arrive in replacement of bus 6060. The bus will arrive.');
+  assert.equal(en('Bus no 0088/. Gadi. Let thase. Traffic jam che narmada. College pase'), 'Bus 0088 will be late. There is a traffic jam near Narmada College.');
+  assert.equal(en('BUS OPDECHE'), 'The bus is departing now.');
+  assert.equal(en('Bus nikdi gaii'), 'The bus has already departed.');
+  assert.equal(en('KALE BUS CHALO. CHE.'), 'Tomorrow, the bus is running.');
+  assert.equal(en('KAL THI 1 WEEK MATE. BUS. TAVRA THI 5/MINITE. VEHLE OPADSE.'), 'From tomorrow, for 1 week, the bus will depart 5 minutes early from Tavra.');
+  assert.equal(
+    en('TAVRATHI KALE 3/BUS AAVSE 4411/TAVRATHI 6/55/ 7460/TAVRA THI/7/00/ 7406/TAVRA THI/7/00/ AND. BYPASS THI. 0444/TIMINGS/6/40/'),
+    'Tomorrow, 3 buses will arrive from Tavra. Tomorrow, bus 4411 will arrive from Tavra at 6:55. Tomorrow, bus 7460 will arrive from Tavra at 7:00. Tomorrow, bus 7406 will arrive from Tavra at 7:00. Tomorrow, bus 0444 will arrive from By-pass at 6:40.'
+  );
+  assert.equal(
+    en('TAVRATHI 2 BUS AAVSE. 0088/TIMING 6/55/ 7460/TIMINGS/7/00/ BYPASS THE 0444/6/40/OPAADSE'),
+    '2 buses will arrive from Tavra. Bus 0088 will depart from Tavra at 6:55. Bus 7460 will depart from Tavra at 7:00. Bus 0444 will depart from By-pass at 6:40.'
+  );
+});
